@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day & Night Field</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; font-family: sans-serif; }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      background: linear-gradient(to top, #87CEEB, #f0e68c);
+      transition: background 3s ease;
+    }
+
+    .field {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .ground {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 30%;
+      background: linear-gradient(to top, #2e8b57, #7cfc00);
+      transition: background 3s ease;
+    }
+
+    /* Improved grass details */
+    .grass-blade {
+      position: absolute;
+      bottom: 0;
+      width: 3px;
+      height: 20px;
+      background: #228B22;
+      border-radius: 2px;
+      transform-origin: bottom center;
+      animation: sway 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes sway {
+      from { transform: rotate(-5deg); }
+      to { transform: rotate(5deg); }
+    }
+
+    .plant {
+      position: absolute;
+      bottom: 30%;
+      width: 15px;
+      height: 40px;
+      background: linear-gradient(to top, #2e8b57, #3cb371);
+      border-radius: 10px 10px 0 0;
+    }
+
+    .plant::after {
+      content: "";
+      position: absolute;
+      top: -20px;
+      left: -10px;
+      width: 35px;
+      height: 20px;
+      background: radial-gradient(circle, #3cb371 70%, transparent 71%);
+      border-radius: 50%;
+    }
+
+    .tree {
+      position: absolute;
+      bottom: 30%;
+      width: 50px;
+      height: 120px;
+      background: #8b4513;
+      border-radius: 10px;
+    }
+
+    .tree::after {
+      content: "";
+      position: absolute;
+      bottom: 70%;
+      left: -40px;
+      width: 130px;
+      height: 130px;
+      background: radial-gradient(circle at 50% 50%, #006400 60%, #228B22 100%);
+      border-radius: 50%;
+      box-shadow: 0 0 20px rgba(0,0,0,0.2);
+    }
+
+    .sun, .moon {
+      position: absolute;
+      top: 40px;
+      right: 40px;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: opacity 2s ease;
+      z-index: 3;
+    }
+
+    .sun {
+      background: radial-gradient(circle at 30% 30%, #fffacd, #ffd700);
+      box-shadow: 0 0 60px rgba(255,255,0,0.8);
+      animation: spin 20s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .moon {
+      background: radial-gradient(circle at 30% 30%, #fff, #bbb);
+      box-shadow: 0 0 30px rgba(200,200,255,0.6);
+      opacity: 0;
+    }
+
+    .stars {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .star {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: white;
+      border-radius: 50%;
+    }
+
+    .shooting-star {
+      position: absolute;
+      width: 150px;
+      height: 2px;
+      background: linear-gradient(90deg, white, transparent);
+      transform: rotate(-45deg);
+      opacity: 0;
+      animation: shoot 1s linear forwards;
+    }
+
+    @keyframes shoot {
+      0% { opacity: 1; transform: translate(0,0) rotate(-45deg); }
+      100% { opacity: 0; transform: translate(-500px,500px) rotate(-45deg); }
+    }
+
+    .counter {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 20px;
+      color: #fff;
+      text-shadow: 1px 1px 4px black;
+      z-index: 4;
+    }
+  </style>
+</head>
+<body>
+  <div class="field">
+    <div class="ground" id="ground"></div>
+
+    <!-- Grass blades -->
+    <script>
+      for (let i = 0; i < 50; i++) {
+        const blade = document.createElement('div');
+        blade.className = 'grass-blade';
+        blade.style.left = Math.random() * 100 + '%';
+        blade.style.height = 15 + Math.random() * 30 + 'px';
+        document.getElementById('ground').appendChild(blade);
+      }
+    </script>
+
+    <!-- Plants and tree -->
+    <div class="plant" style="left:20%"></div>
+    <div class="plant" style="left:40%"></div>
+    <div class="plant" style="left:60%"></div>
+    <div class="tree" style="left:75%"></div>
+
+    <div class="sun" id="sun"></div>
+    <div class="moon" id="moon"></div>
+
+    <div class="stars" id="stars"></div>
+
+    <div class="counter" id="counter">Days passed: 0</div>
+  </div>
+
+  <script>
+    const sun = document.getElementById('sun');
+    const moon = document.getElementById('moon');
+    const stars = document.getElementById('stars');
+    const counter = document.getElementById('counter');
+    const ground = document.querySelector('.ground');
+    let isDay = true;
+    let daysPassed = 0;
+
+    function makeStars() {
+      stars.innerHTML = '';
+      for (let i = 0; i < 100; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 70 + '%';
+        stars.appendChild(star);
+      }
+    }
+    makeStars();
+
+    function makeShootingStar() {
+      const shootingStar = document.createElement('div');
+      shootingStar.className = 'shooting-star';
+      shootingStar.style.top = Math.random() * 50 + '%';
+      shootingStar.style.left = (50 + Math.random() * 50) + '%';
+      stars.appendChild(shootingStar);
+      setTimeout(() => shootingStar.remove(), 1000);
+    }
+
+    function toNight() {
+      document.body.style.background = 'linear-gradient(to top, #0b1026, #1a1f3a)';
+      ground.style.background = 'linear-gradient(to top, #013220, #054d2b)';
+      sun.style.pointerEvents = 'none';
+      moon.style.pointerEvents = 'auto';
+      sun.style.opacity = 0;
+      moon.style.opacity = 1;
+      stars.style.display = 'block';
+      nightInterval = setInterval(makeShootingStar, 5000);
+    }
+
+    function toDay() {
+      document.body.style.background = 'linear-gradient(to top, #87CEEB, #f0e68c)';
+      ground.style.background = 'linear-gradient(to top, #2e8b57, #7cfc00)';
+      sun.style.pointerEvents = 'auto';
+      moon.style.pointerEvents = 'none';
+      sun.style.opacity = 1;
+      moon.style.opacity = 0;
+      stars.style.display = 'none';
+      clearInterval(nightInterval);
+    }
+
+    let nightInterval;
+
+    sun.addEventListener('click', () => {
+      if (isDay) {
+        toNight();
+        isDay = false;
+      }
+    });
+
+    moon.addEventListener('click', () => {
+      if (!isDay) {
+        toDay();
+        isDay = true;
+        daysPassed++;
+        counter.textContent = 'Days passed: ' + daysPassed;
+      }
+    });
+
+    stars.style.display = 'none';
+    moon.style.pointerEvents = 'none';
+  </script>
+</body>
+</html>
